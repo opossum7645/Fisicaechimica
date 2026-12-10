@@ -29,7 +29,12 @@ I progressi sono salvati nel browser del dispositivo; da *Impostazioni* puoi esp
 npm install
 npm run dev      # sviluppo
 npm run check    # valida contenuti, formule (KaTeX) ed esercizi generati
-npm run deploy   # build in un unico file HTML e copia in docs/ (pubblicata da GitHub Pages)
+npm run deploy   # build in un unico file HTML e copia in docs/
+```
+
+Il sito è servito da GitHub Pages dal ramo `gh-pages` (copia di `docs/`): dopo `npm run deploy` aggiorna quel ramo con il contenuto di `docs/`.
+
+```bash
 ```
 
 Stack: React, TypeScript, Vite, Tailwind CSS, KaTeX, Lucide. I contenuti didattici sono in `src/data/`.
