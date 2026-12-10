@@ -34,8 +34,6 @@ npm run deploy   # build in un unico file HTML e copia in docs/
 
 Il sito è servito da GitHub Pages dal ramo `gh-pages` (copia di `docs/`): dopo `npm run deploy` aggiorna quel ramo con il contenuto di `docs/`.
 
-```bash
-```
 
 Stack: React, TypeScript, Vite, Tailwind CSS, KaTeX, Lucide. I contenuti didattici sono in `src/data/`.
 
