@@ -1,6 +1,8 @@
-# CRAM — Fisica e Chimica per il semestre filtro
+# CRAM — Biologia, Chimica e Fisica per il semestre filtro
 
-Web app per trovare e colmare velocemente le lacune di **Fisica** e **Chimica e Propedeutica Biochimica** del semestre filtro di Medicina, Odontoiatria e Veterinaria (programma ufficiale, 7 + 7 unità didattiche).
+Web app per trovare e colmare velocemente le lacune di **Biologia**, **Chimica e Propedeutica Biochimica** e **Fisica** del semestre filtro di Medicina, Odontoiatria e Veterinaria (programma ufficiale, 7 + 7 + 7 unità didattiche, 98 argomenti).
+
+Ogni argomento ha la **teoria completa** (sezioni apribili con tabelle e formule), schede con l’errore tipico, domande a **5 opzioni** e **completamenti** nello stile della prova del 10 dicembre 2026, esercizi guidati e la **prova d’esame** simulata (21 + 10 domande, 50 minuti, +1 / −0,1 / 0).
 
 **▶ Apri l’app:** https://opossum7645.github.io/Fisicaechimica/
 

@@ -14,7 +14,7 @@ export function numOptions(v: number, errs: [number, string][] = [], tol = 0.03,
   const isInt = Number.isInteger(v) && tol <= 0.002
   const isLogLike = !isInt && tol <= 0.012
   let pool: number[]
-  if (isInt) pool = [v + 1, v - 1, v + 2, v - 2, v + 3, v * 2, Math.round(v / 2)].filter((c) => c >= 0 || v < 0)
+  if (isInt) pool = [v + 1, v - 1, v + 2, v - 2, v + 3, v + 4, v + 5, v * 2, Math.round(v / 2)].filter((c) => c >= 0 || v < 0)
   else if (isLogLike) pool = [v + 1, v - 1, v + 0.5, v - 0.5, v + 2, v - 2, 14 - v].map((c) => Math.round(c * 100) / 100)
   else pool = [v * 10, v / 10, v * 2, v / 2, v * 100, v / 100, v * 4, v / 4, Math.sqrt(Math.abs(v)), v * v, v * 3, v / 3]
   shuffle(pool, seed).forEach((c) => { if (out.length < 5) add(c) })
@@ -31,7 +31,13 @@ function lev(a: string, b: string): number {
   return d[a.length][b.length]
 }
 /** 'ok' esatta, 'typo' accettata con un errore di battitura, 'no' sbagliata */
+const asNum = (s: string): number | null => {
+  const t = s.trim().replace(/\s/g, '').replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2').replace(',', '.')
+  return /^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(t) ? Number(t) : null
+}
 export function checkFill(input: string, answers: string[]): 'ok' | 'typo' | 'no' {
+  const n = asNum(input)
+  if (n !== null && answers.some((a) => asNum(a) !== null)) return answers.some((a) => { const m = asNum(a); return m !== null && Math.abs(m - n) <= Math.abs(m) * 1e-6 + 1e-12 }) ? 'ok' : 'no'
   const x = norm(input)
   if (!x) return 'no'
   const accepted = answers.map(norm)

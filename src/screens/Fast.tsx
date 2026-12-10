@@ -3,11 +3,11 @@ import { ArrowLeft, ArrowRight, Atom, Check, Clock, Flag, FlaskConical, Flame, H
 import { Bar, Btn, Card, Empty, PageTitle, Pill, SectionTitle, Segmented, ask, cx, go } from '../components/ui'
 import { FillInput } from '../components/content'
 import { Rich } from '../lib/math'
-import { SUBJECTS, TOPIC, TOPICS, unitsOf } from '../data'
+import { SUBJECTS, TOPIC, TOPICS, unitsOf, SUBJECT_LIST, SUBJECT_OPTS } from '../data'
 import type { Subject, TopicRef } from '../data/types'
 import { Item, buildExam, itemFromEx, itemFromQ, pickQuestions } from '../lib/items'
 import { checkFill } from '../lib/answers'
-import { SelfMark, gaps, getState, isDueQ, prog, recordAnswer, setSelf, setState, updateProgress, useStore, wrongTopics } from '../lib/store'
+import { SelfMark, gaps, getState, isDueQ, prog, recordAnswer, setSelf, setState, topicOfQ, updateProgress, useStore, wrongTopics } from '../lib/store'
 import { fmtClock } from '../lib/engine'
 import { hash, newSeed, shuffle } from '../lib/rng'
 
@@ -75,7 +75,7 @@ function buildLampo(target: string, seed: number): { title: string; queue: LItem
   if (target === 'errori') {
     const wrong = Object.entries(st.qs).filter(([, s]) => s.b === 0 && s.w > 0).sort((a, b) => b[1].t - a[1].t).slice(0, 20)
     const items: LItem[] = []
-    for (const [qid] of wrong) { const tid = qid.replace(/-(q|b)\d+$/, ''); const t = TOPIC[tid]; const q = t?.questions.find((x) => x.id === qid); if (q) items.push({ type: 'q', item: itemFromQ(q, tid, seed + hash(qid)), rep: 0 }) }
+    for (const [qid] of wrong) { const tid = topicOfQ(qid); const t = TOPIC[tid]; const q = t?.questions.find((x) => x.id === qid); if (q) items.push({ type: 'q', item: itemFromQ(q, tid, seed + hash(qid)), rep: 0 }) }
     return { title: 'Ripeti gli errori', queue: shuffle(items, seed) }
   }
   let ids: string[]
@@ -229,7 +229,7 @@ export function Scanner() {
     <div className="mx-auto max-w-2xl">
       <PageTitle title="Scanner lacune" sub="Una domanda veloce per ogni argomento: in pochi minuti sai dove intervenire." />
       <Card className="space-y-5 p-5">
-        <Segmented value={subj} onChange={(v) => { setSubj(v); setUnits({}) }} className="w-full" options={[{ v: 'fis', label: 'Fisica' }, { v: 'chim', label: 'Chimica' }, { v: 'all', label: 'Entrambe' }]} />
+        <Segmented value={subj} onChange={(v) => { setSubj(v); setUnits({}) }} className="w-full" options={[...SUBJECT_OPTS, { v: 'all' as const, label: 'Tutte' }]} />
         {subj !== 'all' && (
           <div>
             <div className="mb-2 text-sm font-semibold">Unità (nessuna selezione = tutte)</div>
@@ -297,7 +297,7 @@ export function Segna() {
     <div>
       <PageTitle title="Segna le lacune" sub="Tocca cosa non sai: bastano pochi secondi. Poi Lampo parte da lì." />
       <div className="sticky top-[calc(56px+var(--sat))] z-20 -mx-4 mb-4 space-y-2 bg-bg/90 px-4 pb-3 pt-1 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0">
-        <Segmented value={subj} onChange={setSubj} className="w-full md:w-auto" options={[{ v: 'fis', label: 'Fisica' }, { v: 'chim', label: 'Chimica' }]} />
+        <Segmented value={subj} onChange={setSubj} className="w-full md:w-auto" options={SUBJECT_OPTS} />
         <div className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3"><Search size={17} className="text-muted" /><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Cerca (es. Nernst, osmosi, leve)" className="h-full flex-1 bg-transparent text-[16px] outline-none" /></div>
       </div>
       <div className="space-y-4">
@@ -374,7 +374,7 @@ export function Esame() {
     <div className="mx-auto max-w-2xl">
       <PageTitle title="Prova d’esame" sub="Formato ufficiale 2026/27: 31 domande, 21 a risposta multipla e 10 a completamento, 50 minuti." />
       <Card className="space-y-5 p-5">
-        <Segmented value={subj} onChange={setSubj} className="w-full" options={[{ v: 'fis', label: 'Fisica' }, { v: 'chim', label: 'Chimica' }]} />
+        <Segmented value={subj} onChange={setSubj} className="w-full" options={SUBJECT_OPTS} />
         <div className="grid grid-cols-3 gap-2 text-center text-[13px]">
           <div className="rounded-xl bg-ok/10 p-3"><div className="text-[18px] font-bold text-ok">+1</div>corretta</div>
           <div className="rounded-xl bg-bad/10 p-3"><div className="text-[18px] font-bold text-bad">−0,1</div>errata</div>

@@ -81,9 +81,9 @@ export function Bar({ value, className, tone = 'primary' }: { value: number; cla
   return <div className={cx('h-1.5 w-full overflow-hidden rounded-full bg-line', className)}><div className={cx('h-full rounded-full transition-all duration-500', bg)} style={{ width: `${v}%` }} /></div>
 }
 
-export function Ring({ value, size = 56, stroke = 5, label }: { value: number; size?: number; stroke?: number; label?: string }) {
+export function Ring({ value, size = 56, stroke = 5, label, color }: { value: number; size?: number; stroke?: number; label?: string; color?: string }) {
   const r = (size - stroke) / 2; const C = 2 * Math.PI * r; const v = Math.max(0, Math.min(100, value))
-  const col = v >= 75 ? 'rgb(var(--ok))' : v >= 50 ? 'rgb(var(--warn))' : 'rgb(var(--primary))'
+  const col = color || (v >= 75 ? 'rgb(var(--ok))' : v >= 50 ? 'rgb(var(--warn))' : 'rgb(var(--primary))')
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
@@ -170,4 +170,19 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
       <span className={cx('absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all', on ? 'left-[22px]' : 'left-0.5')} />
     </button>
   )
+}
+
+// ── icone e colori per materia ──
+import { Atom as _Atom, FlaskConical as _Flask, Dna as _Dna } from 'lucide-react'
+import type { Subject as _Subject } from '../data/types'
+export const SUBJ_ICON: Record<_Subject, typeof _Atom> = { fis: _Atom, chim: _Flask, bio: _Dna }
+/** classe di colore (testo e sfondo tenue) per materia */
+export const SUBJ_TONE: Record<_Subject, { fg: string; bg: string; ring: string; wave: string }> = {
+  fis: { fg: 'text-primary', bg: 'bg-tint', ring: 'rgb(var(--primary))', wave: 'rgb(var(--primary) / .08)' },
+  chim: { fg: 'text-violet', bg: 'bg-violet/10', ring: 'rgb(var(--violet))', wave: 'rgb(var(--violet) / .08)' },
+  bio: { fg: 'text-ok', bg: 'bg-ok/10', ring: 'rgb(var(--ok))', wave: 'rgb(var(--ok) / .08)' },
+}
+export function SubjIcon({ s, size = 18, className = '' }: { s: _Subject; size?: number; className?: string }) {
+  const I = SUBJ_ICON[s]
+  return <I size={size} className={className} />
 }

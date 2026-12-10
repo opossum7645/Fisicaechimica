@@ -1,5 +1,5 @@
 import { TOPIC } from '../data'
-import type { Question, TopicRef } from '../data/types'
+import type { Question, Subject, TopicRef } from '../data/types'
 import { fmt } from '../data/dsl'
 import { numOptions } from './answers'
 import { genEx } from './engine'
@@ -50,7 +50,7 @@ export function pickQuestions(t: TopicRef, n: number, seed: number, prefer: (q: 
 }
 
 /** Prova d’esame nel formato ufficiale: 21 a risposta multipla + 10 a completamento */
-export function buildExam(subject: 'fis' | 'chim', seed: number, topicIds?: string[]): Item[] {
+export function buildExam(subject: Subject, seed: number, topicIds?: string[]): Item[] {
   const r = makeRng(seed)
   const topics = (topicIds?.length ? topicIds.map((id) => TOPIC[id]) : Object.values(TOPIC).filter((t) => t.subject === subject)).filter(Boolean)
   const order = shuffle(topics, seed)

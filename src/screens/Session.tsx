@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, CheckCircle2, Clock, Eye, EyeOff, Flag, Home as HomeIcon, Layers, RotateCcw, Sparkles, Target, X } from 'lucide-react'
 import { Bar, Btn, Card, Empty, Pill, Toggle, cx, go } from '../components/ui'
-import { ConceptCard, FormulaCard, GuidedExercise, QuestionView, SoloExercise } from '../components/content'
+import { ConceptCard, Lesson, FormulaCard, GuidedExercise, QuestionView, SoloExercise } from '../components/content'
 import { Rich, Tex } from '../lib/math'
 import { SUBJECTS, TOPIC } from '../data'
 import { LEVEL_LABEL, MODE_INFO, SkillKey, recommended, useStore, getState } from '../lib/store'
@@ -200,7 +200,7 @@ function Lessons({ a }: { a: ActiveSession }) {
   const prereqs = a.mode === 'completa' ? (t.prereq || []).map((p) => TOPIC[p]).filter(Boolean) : []
   return (
     <Wrap aside={<FormulaAside topicId={a.topicId} />}>
-      <h2 className="text-[22px] font-bold tracking-tight">Micro-lezioni essenziali</h2>
+      <h2 className="text-[22px] font-bold tracking-tight">{t.lesson?.length ? 'Lezione' : 'Micro-lezioni essenziali'}</h2>
       <p className="mb-5 mt-1 text-[15px] text-muted">Solo quello che serve per rispondere e risolvere. {a.weak.length ? 'In evidenza ciò che la diagnosi ha segnalato.' : ''}</p>
       {prereqs.length > 0 && (
         <Card className="mb-4 p-4">
@@ -213,6 +213,13 @@ function Lessons({ a }: { a: ActiveSession }) {
           ))}
         </Card>
       )}
+      {t.lesson?.length ? (
+        <section className="mb-5">
+          <div className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-muted">Teoria completa</div>
+          <Lesson sections={t.lesson} openAll={a.mode === 'completa'} compact />
+        </section>
+      ) : null}
+      {t.lesson?.length ? <div className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-muted">Schede: regola, errore tipico</div> : null}
       <div className="space-y-3">
         {ordered.map((c) => <ConceptCard key={c.id} c={c} favKey={`${t.id}/${c.id}`} state={a.weak.includes(c.id) ? 'weak' : knownIds.has(c.id) ? 'known' : undefined} defaultOpen={!knownIds.has(c.id) || a.weak.includes(c.id)} />)}
       </div>

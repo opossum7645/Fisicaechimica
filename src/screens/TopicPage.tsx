@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, ArrowLeft, CheckCircle2, ListChecks } from 'lucide-react'
 import { Bar, Btn, Card, Empty, Pill, SectionTitle, Segmented, StatusBadge, cx, go } from '../components/ui'
 import { Zap } from 'lucide-react'
-import { ConceptCard, FormulaCard } from '../components/content'
+import { ConceptCard, FormulaCard, Lesson } from '../components/content'
 import { ModePicker } from './Program'
 import { SUBJECTS, TOPIC } from '../data'
 import { LEVEL_LABEL, Mode, SkillKey, errLabel, prog, setSelf, useStore } from '../lib/store'
@@ -13,7 +13,7 @@ export default function TopicPage({ id }: { id: string }) {
   const t = TOPIC[id]
   const p = useStore((s) => prog(s, id))
   const self = useStore((s) => s.self[id])
-  const [tab, setTab] = useState<'concetti' | 'formule'>('concetti')
+  const [tab, setTab] = useState<'teoria' | 'concetti' | 'formule'>(TOPIC[id]?.lesson?.length ? 'teoria' : 'concetti')
   if (!t) return <Empty icon={<AlertTriangle />} title="Argomento non trovato" text="Il link potrebbe essere vecchio." />
   const suggested: Mode = p.status === 'acquired' ? 'rapida' : p.sessions === 0 && p.diagScore === undefined ? 'standard' : p.mastery < 40 ? 'completa' : 'standard'
   const errs = Object.entries(p.errors).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
@@ -31,18 +31,22 @@ export default function TopicPage({ id }: { id: string }) {
             {([['no', 'Non so'], ['dubbio', 'Incerto'], ['ok', 'So']] as const).map(([m, l]) => <button key={m} onClick={() => setSelf(id, self === m ? null : m)} className={cx('h-14 rounded-2xl border px-3 text-[13px] font-semibold sm:h-14', self === m ? (m === 'no' ? 'border-bad bg-bad/10 text-bad' : m === 'dubbio' ? 'border-warn bg-warn/15 text-[rgb(var(--warn))]' : 'border-ok bg-ok/10 text-ok') : 'border-line text-muted')}>{l}</button>)}
           </div>
         </div>
-        <ModePicker topicId={id} suggested={suggested} />
       </section>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
 
           <section>
-            <Segmented value={tab} onChange={setTab} className="mb-3 w-full md:w-auto" options={[{ v: 'concetti', label: `Concetti (${t.concepts.length})` }, { v: 'formule', label: `Formule (${t.formulas.length})` }]} />
+            <Segmented value={tab} onChange={setTab} className="mb-3 w-full md:w-auto" options={[...(t.lesson?.length ? [{ v: 'teoria' as const, label: 'Teoria' }] : []), { v: 'concetti' as const, label: `Schede (${t.concepts.length})` }, { v: 'formule' as const, label: `Formule (${t.formulas.length})` }]} />
+            {tab === 'teoria' && t.lesson && <Lesson sections={t.lesson} />}
             {tab === 'concetti' && <div className="space-y-3">{t.concepts.map((c) => <ConceptCard key={c.id} c={c} favKey={`${id}/${c.id}`} defaultOpen={false} state={p.weak.includes(c.id) ? 'weak' : undefined} />)}</div>}
             {tab === 'formule' && (t.formulas.length
               ? <div className="grid gap-3 xl:grid-cols-2">{t.formulas.map((f) => <FormulaCard key={f.id} f={f} favKey={`${id}/${f.id}`} compact />)}</div>
               : <Empty icon={<ListChecks size={20} />} title="Argomento qualitativo" text="Qui non ci sono formule da memorizzare: contano concetti, strutture e reattività." />)}
+          </section>
+          <section>
+            <SectionTitle>Percorso guidato: diagnosi → lezione → esercizi → verifica</SectionTitle>
+            <ModePicker topicId={id} suggested={suggested} />
           </section>
         </div>
 

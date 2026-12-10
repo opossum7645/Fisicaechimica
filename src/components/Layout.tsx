@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react'
-import { BarChart3, BookOpen, Bookmark, Flag, FlaskConical, Home, Radar, Search, Settings, Sigma, Target, Timer, Zap } from 'lucide-react'
-import { go, cx, IconBtn } from './ui'
+import { BarChart3, BookOpen, Bookmark, Flag, Home, Radar, Search, Settings, Sigma, Target, Timer, UserRound, Zap } from 'lucide-react'
+import { AtomMark } from './art'
+import { go, cx, IconBtn, SubjIcon } from './ui'
 import { search, SearchItem, TOPIC } from '../data'
 import { useStore } from '../lib/store'
 
@@ -10,23 +11,22 @@ const MAIN = [
   { id: 'lacune', label: 'Lacune', icon: Target },
   { id: 'progressi', label: 'Progressi', icon: BarChart3 },
 ]
+const TABS = [...MAIN, { id: 'salvati', label: 'Preferiti', icon: Bookmark }]
 const MORE = [
   { id: 'lampo', label: 'Lampo', icon: Zap },
   { id: 'scanner', label: 'Scanner lacune', icon: Radar },
   { id: 'esame', label: 'Prova d’esame', icon: Flag },
   { id: 'formulario', label: 'Formulario', icon: Sigma },
   { id: 'simulazione', label: 'Simulazione', icon: Timer },
-  { id: 'salvati', label: 'Salvati', icon: Bookmark },
+  { id: 'salvati', label: 'Preferiti', icon: Bookmark },
   { id: 'impostazioni', label: 'Impostazioni', icon: Settings },
 ]
 
 export function Logo({ className }: { className?: string }) {
   return (
     <div className={cx('flex items-center gap-2', className)}>
-      <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-white shadow-sm">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 7.5A6.5 6.5 0 1 0 17 16.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /><circle cx="18.5" cy="12" r="1.8" fill="currentColor" /></svg>
-      </div>
-      <span className="text-[17px] font-bold tracking-tight">CRAM</span>
+      <AtomMark size={32} />
+      <span className="text-[21px] font-extrabold tracking-[-0.02em]">CRAM</span>
     </div>
   )
 }
@@ -51,17 +51,17 @@ export function Shell({ route, children }: { route: string; children: ReactNode 
           <div className="my-3 h-px bg-line" />
           {MORE.map((it) => <NavItem key={it.id} {...it} on={active(it.id)} />)}
         </nav>
-        <div className="mt-auto rounded-xl bg-tint/60 p-3 text-[12px] leading-snug text-muted">Programma ufficiale del semestre filtro · Fisica e Chimica e Propedeutica Biochimica, 7 + 7 unità.</div>
+        <div className="mt-auto rounded-xl bg-tint/60 p-3 text-[12px] leading-snug text-muted">Programma ufficiale del semestre filtro · Biologia, Chimica e Propedeutica Biochimica, Fisica · 7 + 7 + 7 unità.</div>
       </aside>
 
       {/* header mobile */}
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/85 pt-safe backdrop-blur-xl md:hidden">
-        <div className="flex h-14 items-center justify-between px-4">
-          <button onClick={() => go('/')}><Logo /></button>
-          <div className="flex items-center">
-            <IconBtn label="Cerca" onClick={() => setQ(true)}><Search size={20} /></IconBtn>
-            <IconBtn label="Formulario" onClick={() => go('/formulario')}><Sigma size={20} /></IconBtn>
-            <IconBtn label="Impostazioni" onClick={() => go('/impostazioni')}><Settings size={20} /></IconBtn>
+      <header className={cx('sticky top-0 z-30 pt-safe backdrop-blur-xl md:hidden', route === '' ? 'bg-bg/70' : 'border-b border-line/70 bg-bg/85')}>
+        <div className="flex h-16 items-center justify-between px-4">
+          <button onClick={() => go('/')} aria-label="Home"><Logo /></button>
+          <div className="flex items-center gap-1.5">
+            <IconBtn label="Cerca" onClick={() => setQ(true)}><Search size={21} /></IconBtn>
+            <IconBtn label="Formulario" onClick={() => go('/formulario')}><Sigma size={21} /></IconBtn>
+            <button aria-label="Profilo e impostazioni" onClick={() => go('/impostazioni')} className="ml-1 flex h-11 w-11 items-center justify-center rounded-full bg-tint text-ink transition active:scale-95"><UserRound size={22} /></button>
           </div>
         </div>
       </header>
@@ -72,12 +72,13 @@ export function Shell({ route, children }: { route: string; children: ReactNode 
 
       {/* tab bar iPhone */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-safe backdrop-blur-xl md:hidden">
-        <div className="grid grid-cols-4">
-          {MAIN.map((it) => {
+        <div className="grid grid-cols-5">
+          {TABS.map((it) => {
             const on = active(it.id)
             return (
-              <button key={it.id} onClick={() => go('/' + it.id)} className={cx('flex h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition', on ? 'text-primary' : 'text-muted')}>
-                <it.icon size={22} strokeWidth={on ? 2.3 : 1.8} />{it.label}
+              <button key={it.id} onClick={() => go('/' + it.id)} aria-current={on ? 'page' : undefined} className={cx('relative flex h-[62px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition', on ? 'text-primary' : 'text-muted')}>
+                <it.icon size={23} strokeWidth={on ? 2.4 : 1.8} fill={on && it.id === '' ? 'currentColor' : 'none'} fillOpacity={on ? 0.18 : 0} />{it.label}
+                {on && <span className="absolute bottom-1 h-[3px] w-10 rounded-full bg-primary" />}
               </button>
             )
           })}
@@ -132,7 +133,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             <button key={i} onClick={() => pickIt(it)} className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-ink/5">
               <span className={cx('mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase', it.kind === 'formula' ? 'bg-warn/15 text-[rgb(var(--warn))]' : it.kind === 'topic' ? 'bg-tint text-primary' : 'bg-ink/5 text-muted')}>{KIND[it.kind]}</span>
               <span className="min-w-0 flex-1"><span className="block truncate font-medium">{it.label}</span><span className="block truncate text-[12.5px] text-muted">{it.detail}</span></span>
-              {TOPIC[it.topicId]?.subject === 'chim' ? <FlaskConical size={15} className="mt-1 text-muted" /> : <Sigma size={15} className="mt-1 text-muted" />}
+              {TOPIC[it.topicId] ? <SubjIcon s={TOPIC[it.topicId].subject} size={15} className="mt-1 text-muted" /> : <Sigma size={15} className="mt-1 text-muted" />}
             </button>
           ))}
         </div>

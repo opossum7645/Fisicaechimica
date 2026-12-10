@@ -1,4 +1,7 @@
-export type Subject = 'fis' | 'chim'
+export type Subject = 'fis' | 'chim' | 'bio'
+
+/** Sezione della teoria completa di un argomento. Testo: paragrafi separati da riga vuota, elenchi con “• ”, **grassetto**, $TeX$. */
+export interface LessonSec { h: string; b: string }
 export type Level = 'must' | 'useful' | 'extra'
 export type Skill = 'teoria' | 'formule' | 'applicazione'
 
@@ -80,6 +83,7 @@ export interface Topic {
   formulas: Formula[]
   questions: Question[]
   exercises: Exercise[]
+  lesson?: LessonSec[]
 }
 
 export interface Unit {

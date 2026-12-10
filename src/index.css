@@ -5,13 +5,13 @@
 
 :root {
   --bg: 247 248 250; --surface: 255 255 255; --ink: 23 32 51; --muted: 119 129 150; --line: 233 236 242;
-  --primary: 65 105 225; --tint: 234 240 255; --ok: 35 155 114; --warn: 232 162 58; --bad: 214 69 69;
+  --primary: 65 105 225; --tint: 234 240 255; --ok: 35 155 114; --warn: 232 162 58; --bad: 214 69 69; --violet: 124 92 224; --navy: 23 32 72;
   --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom);
   color-scheme: light;
 }
 .dark {
   --bg: 13 17 26; --surface: 22 28 40; --ink: 230 234 242; --muted: 140 150 170; --line: 40 48 64;
-  --primary: 110 145 245; --tint: 30 40 70; --ok: 60 190 145; --warn: 240 180 80; --bad: 240 100 100;
+  --primary: 110 145 245; --tint: 30 40 70; --ok: 60 190 145; --warn: 240 180 80; --bad: 240 100 100; --violet: 160 135 250; --navy: 110 145 245;
   color-scheme: dark;
 }
 html { -webkit-text-size-adjust: 100%; }
@@ -34,3 +34,10 @@ input, textarea, select { font-size: 16px; } /* evita zoom su iOS */
 @keyframes pop { 0% { transform: scale(.96) } 60% { transform: scale(1.02) } 100% { transform: scale(1) } }
 .anim-pop { animation: pop .25s ease-out; }
 @media (prefers-reduced-motion: reduce) { .anim-in, .anim-pop { animation: none } }
+
+.text-grad { background: linear-gradient(90deg, rgb(var(--primary)) 0%, #5b6cff 55%, rgb(var(--violet)) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn-grad { background: linear-gradient(135deg, #4f7bff 0%, rgb(var(--primary)) 45%, #2f4fd0 100%); box-shadow: 0 10px 24px -10px rgb(var(--primary) / .65); }
+.hero-bg { background: radial-gradient(120% 90% at 100% 0%, rgb(var(--tint)) 0%, transparent 55%), radial-gradient(80% 60% at 0% 100%, rgb(var(--violet) / .06) 0%, transparent 60%); }
+@keyframes orbit { to { transform: rotate(360deg) } }
+.spin-slow { animation: orbit 40s linear infinite; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) { .spin-slow { animation: none } }

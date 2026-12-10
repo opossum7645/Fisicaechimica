@@ -72,12 +72,14 @@ export interface State {
   self: Record<string, SelfMark>
   records: { bestPace?: number; bestStreak?: number; lampoCount?: number }
   exams: { date: number; subject: Subject; score: number; ok: number; wrong: number; blank: number }[]
+  /** istantanee giornaliere della padronanza per materia (per l’andamento settimanale) */
+  mlog: { d: string; m: Partial<Record<Subject, number>> }[]
 }
 export type SelfMark = 'ok' | 'dubbio' | 'no'
 export interface QStat { b: number; n: number; w: number; t: number }
 
 const KEY = 'cram:v1'
-const initial = (): State => ({ v: 1, name: '', theme: 'system', onboarded: false, progress: {}, history: [], favF: [], favC: [], studyMs: 0, active: null, sims: [], answerMode: 'opzioni', qs: {}, self: {}, records: {}, exams: [] })
+const initial = (): State => ({ v: 1, name: '', theme: 'system', onboarded: false, progress: {}, history: [], favF: [], favC: [], studyMs: 0, active: null, sims: [], answerMode: 'opzioni', qs: {}, self: {}, records: {}, exams: [], mlog: [] })
 
 function load(): State {
   try {
@@ -130,7 +132,7 @@ export function updateProgress(id: string, fn: (p: TopicProgress) => TopicProgre
 }
 
 /** registra una risposta (Leitner: giusta → box+1, sbagliata → box 0) */
-export const topicOfQ = (qid: string) => qid.replace(/-(q|b)\d+$/, '')
+export const topicOfQ = (qid: string) => qid.replace(/-(q|b|e)\d+$/, '')
 export function recordAnswer(qid: string, ok: boolean) {
   setState((s) => {
     const o = s.qs[qid] || { b: 0, n: 0, w: 0, t: 0 }
@@ -170,6 +172,26 @@ export function subjectStats(s: State, subj: Subject) {
   let acq = 0, cons = 0, sum = 0
   ts.forEach((t) => { const p = s.progress[t.id]; if (!p) return; if (p.status === 'acquired') acq++; else if (p.status === 'consolidate') cons++; sum += p.mastery })
   return { total: ts.length, acq, cons, mastery: ts.length ? Math.round(sum / ts.length) : 0 }
+}
+
+const dayKey = (t = Date.now()) => new Date(t).toISOString().slice(0, 10)
+/** registra (al massimo una volta per modifica) la padronanza di oggi per ogni materia */
+export function logMastery() {
+  const s = getState()
+  const m: Partial<Record<Subject, number>> = {}
+  for (const k of ['fis', 'chim', 'bio'] as Subject[]) m[k] = subjectStats(s, k).mastery
+  const d = dayKey()
+  const last = s.mlog[s.mlog.length - 1]
+  if (last && last.d === d && JSON.stringify(last.m) === JSON.stringify(m)) return
+  if (!last && Object.values(m).every((v) => !v)) return
+  setState((x) => ({ ...x, mlog: [...x.mlog.filter((e) => e.d !== d), { d, m }].slice(-60) }))
+}
+/** variazione di padronanza della materia negli ultimi 7 giorni (punti percentuali) */
+export function weeklyDelta(s: State, subj: Subject): number {
+  const now = subjectStats(s, subj).mastery
+  const cutoff = dayKey(Date.now() - 7 * 864e5)
+  const before = [...s.mlog].reverse().find((e) => e.d <= cutoff) || s.mlog.find((e) => e.d >= cutoff && e.d < dayKey())
+  return now - (before?.m[subj] ?? 0)
 }
 
 export interface Gap { topicId: string; priority: number; reasons: string[] }

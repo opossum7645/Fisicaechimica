@@ -405,3 +405,102 @@ export function SoloExercise({ inst, seed, answered, onAnswer }: { inst: ExInsta
     </div>
   )
 }
+
+// ── Teoria completa ───────────────────────────────────────
+type LBlock = { k: 'p'; t: string } | { k: 'ul'; items: { t: string; sub: string[] }[] } | { k: 'ol'; items: string[] } | { k: 'table'; head: string[]; rows: string[][] } | { k: 'tex'; t: string }
+
+function parseLesson(src: string): LBlock[] {
+  const out: LBlock[] = []
+  const lines = src.split('\n')
+  let i = 0
+  while (i < lines.length) {
+    const ln = lines[i]
+    const tr = ln.trim()
+    if (!tr) { i++; continue }
+    if (tr.startsWith('|')) {
+      const rows: string[][] = []
+      while (i < lines.length && lines[i].trim().startsWith('|')) { rows.push(lines[i].trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())); i++ }
+      const body = rows.filter((r) => !r.every((c) => /^:?-{2,}:?$/.test(c)))
+      out.push({ k: 'table', head: body[0] || [], rows: body.slice(1) })
+      continue
+    }
+    if (tr.startsWith('$$')) { out.push({ k: 'tex', t: tr.replace(/^\$\$|\$\$$/g, '') }); i++; continue }
+    if (/^[•\-] /.test(tr) && !ln.startsWith('  ')) {
+      const items: { t: string; sub: string[] }[] = []
+      while (i < lines.length) {
+        const l = lines[i]; const t = l.trim()
+        if (/^[•\-] /.test(t) && !l.startsWith('  ')) { items.push({ t: t.slice(2), sub: [] }); i++ }
+        else if (l.startsWith('  ') && /^[–\-•] /.test(t) && items.length) { items[items.length - 1].sub.push(t.slice(2)); i++ }
+        else break
+      }
+      out.push({ k: 'ul', items }); continue
+    }
+    if (/^\d+\. /.test(tr)) {
+      const items: string[] = []
+      while (i < lines.length && /^\d+\. /.test(lines[i].trim())) { items.push(lines[i].trim().replace(/^\d+\. /, '')); i++ }
+      out.push({ k: 'ol', items }); continue
+    }
+    const para: string[] = []
+    while (i < lines.length && lines[i].trim() && !/^([•|]|\d+\. |\$\$)/.test(lines[i].trim()) && !(/^- /.test(lines[i].trim()))) { para.push(lines[i].trim()); i++ }
+    if (para.length) out.push({ k: 'p', t: para.join(' ') })
+    else i++
+  }
+  return out
+}
+
+export function LessonBody({ text }: { text: string }) {
+  const blocks = useMemo(() => parseLesson(text), [text])
+  return (
+    <div className="space-y-3 text-[15.5px] leading-[1.65]">
+      {blocks.map((b, i) => {
+        if (b.k === 'p') return <p key={i}><Rich text={b.t} /></p>
+        if (b.k === 'tex') return <Tex key={i} tex={b.t} />
+        if (b.k === 'ol') return <ol key={i} className="space-y-1.5">{b.items.map((t, j) => <li key={j} className="flex gap-2.5"><span className="mt-[3px] grid h-5 w-5 shrink-0 place-items-center rounded-full bg-tint text-[11.5px] font-bold text-primary">{j + 1}</span><span><Rich text={t} /></span></li>)}</ol>
+        if (b.k === 'ul') return (
+          <ul key={i} className="space-y-1.5">
+            {b.items.map((it, j) => (
+              <li key={j} className="pl-4 relative"><span className="absolute left-0 top-[11px] h-1.5 w-1.5 rounded-full bg-primary/70" /><Rich text={it.t} />
+                {it.sub.length > 0 && <ul className="mt-1 space-y-1 border-l-2 border-line pl-3">{it.sub.map((s, k) => <li key={k} className="text-[14.5px]"><Rich text={s} /></li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+        )
+        return (
+          <div key={i} className="-mx-1 overflow-x-auto px-1">
+            <table className="w-full min-w-[420px] border-collapse text-[13.5px] leading-snug">
+              <thead><tr>{b.head.map((h, j) => <th key={j} className="border-b-2 border-line bg-bg px-2.5 py-2 text-left font-semibold"><Rich text={h} /></th>)}</tr></thead>
+              <tbody>{b.rows.map((r, j) => <tr key={j} className="border-b border-line last:border-0">{r.map((c, k) => <td key={k} className={cx('px-2.5 py-2 align-top', k === 0 && 'font-medium')}><Rich text={c} /></td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Lezione completa: sezioni apribili, con progressione “letto”. */
+export function Lesson({ sections, openAll = false, compact = false }: { sections: { h: string; b: string }[]; openAll?: boolean; compact?: boolean }) {
+  const [open, setOpen] = useState<Set<number>>(() => new Set(openAll ? sections.map((_, i) => i) : [0]))
+  const all = open.size === sections.length
+  const toggle = (i: number) => setOpen((o) => { const n = new Set(o); n.has(i) ? n.delete(i) : n.add(i); return n })
+  return (
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <div className="text-[12.5px] font-semibold uppercase tracking-wide text-muted">{sections.length} sezioni</div>
+        <button onClick={() => setOpen(all ? new Set() : new Set(sections.map((_, i) => i)))} className="text-[13px] font-semibold text-primary">{all ? 'Chiudi tutto' : 'Apri tutto'}</button>
+      </div>
+      <div className="space-y-2">
+        {sections.map((s, i) => (
+          <div key={i} className="overflow-hidden rounded-2xl border border-line bg-surface">
+            <button onClick={() => toggle(i)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
+              <span className={cx('grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[13px] font-bold', open.has(i) ? 'bg-primary text-white' : 'bg-tint text-primary')}>{i + 1}</span>
+              <span className={cx('flex-1 font-semibold', compact ? 'text-[15px]' : 'text-[16px]')}>{s.h}</span>
+              <ChevronDown size={18} className={cx('shrink-0 text-muted transition-transform', open.has(i) && 'rotate-180')} />
+            </button>
+            {open.has(i) && <div className="border-t border-line px-4 pb-4 pt-3"><LessonBody text={s.b} /></div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

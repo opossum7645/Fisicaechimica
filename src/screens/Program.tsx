@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ChevronDown, ChevronRight, Clock, Play, Search, Zap } from 'lucide-react'
 import { Bar, Card, PageTitle, Pill, Segmented, StatusBadge, ask, cx, go } from '../components/ui'
-import { SUBJECTS, TOPIC, UNITS, unitsOf } from '../data'
+import { SUBJECTS, TOPIC, UNITS, unitsOf, SUBJECT_LIST, SUBJECT_OPTS } from '../data'
 import type { Subject, TopicRef } from '../data/types'
 import { MODE_INFO, Mode, Status, getState, prog, statusOf, useStore } from '../lib/store'
 import { buildSession, saveActive } from '../lib/engine'
@@ -16,7 +16,7 @@ export async function startSession(topicId: string, mode: Mode) {
 }
 
 export default function Program({ subject }: { subject?: string }) {
-  const [subj, setSubj] = useState<Subject>(subject === 'chim' ? 'chim' : 'fis')
+  const [subj, setSubj] = useState<Subject>(subject === 'chim' || subject === 'bio' ? (subject as Subject) : 'fis')
   const [filter, setFilter] = useState<'all' | Status>('all')
   const [text, setText] = useState('')
   const [open, setOpen] = useState<Record<string, boolean>>({})
@@ -28,11 +28,11 @@ export default function Program({ subject }: { subject?: string }) {
     <div>
       <PageTitle title="Programma" sub="Syllabus ufficiale del semestre filtro, unità per unità." />
       <div className="sticky top-[calc(56px+var(--sat))] z-20 -mx-4 mb-4 space-y-3 bg-bg/90 px-4 pb-3 pt-1 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0">
-        <Segmented value={subj} onChange={(v) => { setSubj(v); try { window.history.replaceState(null, '', `#programma-${v}`) } catch { /* */ } }} className="w-full md:w-auto" options={[{ v: 'fis', label: 'Fisica' }, { v: 'chim', label: 'Chimica' }]} />
+        <Segmented value={subj} onChange={(v) => { setSubj(v); try { window.history.replaceState(null, '', `#programma-${v}`) } catch { /* */ } }} className="w-full md:w-auto" options={SUBJECT_OPTS} />
         <div className="flex flex-col gap-2 md:flex-row">
           <div className="flex h-11 w-full shrink-0 items-center gap-2 rounded-xl border border-line bg-surface px-3 md:w-auto md:flex-1">
             <Search size={17} className="text-muted" />
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Cerca un argomento (es. Stevino, tamponi)" className="h-full flex-1 bg-transparent text-[16px] outline-none" />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Cerca un argomento (es. meiosi, tamponi)" className="h-full flex-1 bg-transparent text-[16px] outline-none" />
           </div>
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
             {([['all', 'Tutti'], ['todo', 'Da studiare'], ['consolidate', 'Da consolidare'], ['acquired', 'Acquisiti']] as const).map(([k, l]) => (
@@ -117,7 +117,7 @@ export function Pick() {
       </div>
       {step === 0 && (
         <div className="grid gap-3">
-          {(['fis', 'chim'] as Subject[]).map((k) => (
+          {SUBJECT_LIST.map((k) => (
             <Card key={k} as="button" onClick={() => setSubj(k)} className="flex items-center gap-4 p-5">
               <div className="flex-1"><div className="text-[19px] font-bold">{SUBJECTS[k].name}</div><div className="text-sm text-muted">{SUBJECTS[k].full} · 7 unità</div></div><ChevronRight className="text-muted" />
             </Card>

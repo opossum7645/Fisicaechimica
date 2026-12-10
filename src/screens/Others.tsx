@@ -1,10 +1,11 @@
+import { AtomMark } from '../components/art'
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { onSyncStatus, syncStatus } from '../lib/cloud'
 import { isFramed, isIOS, useInstall } from '../lib/pwa'
 import { ArrowRight, Atom, Bookmark, Download, FlaskConical, Moon, Play, RotateCcw, Search, Shuffle, Sigma, Star, Sun, Target, Timer, Trash2, Upload } from 'lucide-react'
-import { Bar, Btn, Card, Empty, PageTitle, Pill, Ring, SectionTitle, Segmented, StatusBadge, ask, cx, go } from '../components/ui'
+import { Bar, Btn, Card, Empty, PageTitle, Pill, Ring, SectionTitle, Segmented, StatusBadge, SubjIcon, ask, cx, go } from '../components/ui'
 import { ConceptCard, FormulaCard, QuestionView } from '../components/content'
-import { FORMULAS, SUBJECTS, TOPIC, TOPICS, unitsOf } from '../data'
+import { FORMULAS, SUBJECTS, TOPIC, TOPICS, unitsOf, SUBJECT_LIST, SUBJECT_OPTS } from '../data'
 import type { Question, Subject } from '../data/types'
 import { LEVEL_LABEL, MODE_INFO, State, errLabel, exportData, gaps, importData, prog, resetAll, setState, statusOf, subjectStats, updateProgress, useStore } from '../lib/store'
 import { fmtMin } from '../lib/engine'
@@ -82,11 +83,12 @@ export function Progress() {
   return (
     <div>
       <PageTitle title="Progressi" sub="Padronanza misurata per argomento e per competenza." />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
         <Card className="p-4"><div className="text-[12.5px] text-muted">Tempo totale</div><div className="mt-1 text-[22px] font-bold">{fmtMin(s.studyMs)}</div></Card>
         <Card className="p-4"><div className="text-[12.5px] text-muted">Sessioni completate</div><div className="mt-1 text-[22px] font-bold">{s.history.length}</div></Card>
-        <Card className="p-4"><div className="text-[12.5px] text-muted">Fisica</div><div className="mt-1 text-[22px] font-bold">{subjectStats(s, 'fis').mastery}%</div></Card>
-        <Card className="p-4"><div className="text-[12.5px] text-muted">Chimica</div><div className="mt-1 text-[22px] font-bold">{subjectStats(s, 'chim').mastery}%</div></Card>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        {SUBJECT_LIST.map((k) => <Card key={k} className="p-4"><div className="flex items-center gap-1.5 text-[12.5px] text-muted"><SubjIcon s={k} size={14} />{SUBJECTS[k].name}</div><div className="mt-1 text-[22px] font-bold">{subjectStats(s, k).mastery}%</div></Card>)}
       </div>
 
       {errs.length > 0 && (
@@ -98,7 +100,7 @@ export function Progress() {
 
       <section className="mt-6">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <Segmented value={subj} onChange={setSubj} options={[{ v: 'fis', label: 'Fisica' }, { v: 'chim', label: 'Chimica' }]} />
+          <Segmented value={subj} onChange={setSubj} options={SUBJECT_OPTS} />
           <span className="text-[13px] text-muted">{st.acq}/{st.total} acquisiti</span>
         </div>
         <div className="space-y-4">
@@ -145,7 +147,7 @@ export function Formulary() {
     <div>
       <PageTitle title="Formulario" sub="Tutte le formule fondamentali, divise per argomento." />
       <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-center">
-        <Segmented value={subj} onChange={setSubj} options={[{ v: 'fis', label: 'Fisica' }, { v: 'chim', label: 'Chimica' }]} />
+        <Segmented value={subj} onChange={setSubj} options={SUBJECT_OPTS} />
         <div className="flex h-11 w-full shrink-0 items-center gap-2 rounded-xl border border-line bg-surface px-3 md:w-auto md:flex-1"><Search size={17} className="text-muted" /><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Cerca una formula o una legge" className="h-full flex-1 bg-transparent text-[16px] outline-none" /></div>
         <button onClick={() => setOnlyFav(!onlyFav)} className={cx('flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold', onlyFav ? 'border-warn bg-warn/10 text-[rgb(var(--warn))]' : 'border-line bg-surface text-muted')}><Star size={16} fill={onlyFav ? 'currentColor' : 'none'} />Preferite</button>
       </div>
@@ -227,8 +229,8 @@ export function Simulation({ preset }: { preset?: string }) {
       <Card className="space-y-5 p-5">
         <div>
           <div className="mb-2 text-sm font-semibold">Contenuto</div>
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-            {([['mix', 'Misto', <Shuffle size={17} />], ['fis', 'Fisica', <Atom size={17} />], ['chim', 'Chimica', <FlaskConical size={17} />], ['lacune', 'Le mie lacune', <Target size={17} />]] as const).map(([k, l, ic]) => (
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+            {([['mix', 'Misto', <Shuffle size={17} />], ...SUBJECT_LIST.map((k) => [k, SUBJECTS[k].name, <SubjIcon s={k} size={17} />]), ['lacune', 'Le mie lacune', <Target size={17} />]] as [string, string, JSX.Element][]).map(([k, l, ic]) => (
               <button key={k} disabled={k === 'lacune' && !hasGaps} onClick={() => setScope(k as any)} className={cx('flex h-12 items-center justify-center gap-2 rounded-xl border text-sm font-semibold disabled:opacity-40', scope === k ? 'border-primary bg-tint text-primary' : 'border-line')}>{ic}{l}</button>
             ))}
           </div>
@@ -250,7 +252,7 @@ export function Simulation({ preset }: { preset?: string }) {
   if (done) {
     const ok = items.filter((_, i) => ans[i]?.ok).length
     const wrong = items.map((x, i) => ({ ...x, i })).filter((x) => !ans[x.i]?.ok)
-    const bySubj = (['fis', 'chim'] as Subject[]).map((k) => { const its = items.filter((x) => TOPIC[x.topicId].subject === k); return { k, ok: its.filter((x) => ans[items.indexOf(x)]?.ok).length, tot: its.length } }).filter((x) => x.tot)
+    const bySubj = SUBJECT_LIST.map((k) => { const its = items.filter((x) => TOPIC[x.topicId].subject === k); return { k, ok: its.filter((x) => ans[items.indexOf(x)]?.ok).length, tot: its.length } }).filter((x) => x.tot)
     return (
       <div className="mx-auto max-w-2xl">
         <PageTitle title="Risultato" sub={`${fmtMin(Date.now() - start)} · ${items.length} domande`} />
@@ -337,7 +339,7 @@ export function Settings() {
       </Card>
       <SectionTitle className="mt-6">Informazioni</SectionTitle>
       <Card className="p-4 text-[13.5px] leading-relaxed text-muted">
-        CRAM copre il programma ufficiale del semestre filtro: Fisica (7 unità, {TOPICS.filter((t) => t.subject === 'fis').length} argomenti) e Chimica e Propedeutica Biochimica (7 unità, {TOPICS.filter((t) => t.subject === 'chim').length} argomenti), con {FORMULAS.length} formule e {TOPICS.reduce((a, t) => a + t.questions.length, 0)} domande. Gli esercizi numerici sono generati con dati sempre nuovi. Funziona anche senza connessione: i contenuti sono tutti nella pagina.
+        CRAM copre il programma ufficiale del semestre filtro: {SUBJECT_LIST.map((k) => `${SUBJECTS[k].full} (${TOPICS.filter((t) => t.subject === k).length} argomenti)`).join(', ')}, con {FORMULAS.length} formule e {TOPICS.reduce((a, t) => a + t.questions.length, 0)} domande. Gli esercizi numerici sono generati con dati sempre nuovi. Funziona anche senza connessione: i contenuti sono tutti nella pagina.
       </Card>
     </div>
   )
@@ -368,9 +370,9 @@ export function Onboarding() {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#0b1020]/40 backdrop-blur-[2px] md:items-center">
       <div className="anim-in w-full rounded-t-3xl bg-surface p-6 pb-[calc(24px+var(--sab))] md:max-w-md md:rounded-3xl">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white"><Sigma size={22} /></div>
+        <div className="mb-4"><AtomMark size={48} /></div>
         <h2 className="text-[24px] font-bold tracking-tight">Benvenuto in CRAM</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted">Scegli un argomento di Fisica o Chimica del semestre filtro: CRAM capisce cosa ti manca con poche domande e ti porta a saper risolvere gli esercizi, in 15–60 minuti.</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted">Scegli un argomento di Biologia, Chimica o Fisica del semestre filtro: CRAM capisce cosa ti manca con poche domande e ti porta a saper risolvere gli esercizi, in 15–60 minuti.</p>
         <form onSubmit={(e) => { e.preventDefault(); done() }}>
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={30} placeholder="Come ti chiami? (facoltativo)" className="mt-5 h-12 w-full rounded-xl border border-line bg-bg px-4 text-[16px] outline-none focus:border-primary" />
           <Btn type="submit" size="lg" className="mt-3 w-full">Iniziamo</Btn>

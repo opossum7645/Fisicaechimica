@@ -21,6 +21,13 @@ import { FILL } from '../src/data/fill'
 for (const k of Object.keys(FILL)) if (!TOPICS.some((t) => t.id === k)) err(`FILL: argomento inesistente ${k}`)
 for (const t of TOPICS) {
   if (!t.questions.some((q) => q.fill)) warn(`${t.id}: nessun completamento`)
+  if (!t.lesson?.length) err(`${t.id}: manca la teoria completa`)
+  for (const [i, l] of (t.lesson || []).entries()) {
+    if (!l.h || !l.b || l.b.length < 80) err(`${t.id}/lesson${i}: sezione vuota o troppo corta`)
+    checkTex(l.h, `${t.id}/lesson${i}.h`); checkTex(l.b, `${t.id}/lesson${i}`)
+    for (const m of l.b.matchAll(/^\s*\$\$(.+)\$\$\s*$/gm)) { try { katex.renderToString(m[1], { throwOnError: true, displayMode: true, strict: 'ignore' }) } catch (e: any) { err(`${t.id}/lesson${i}: display ${e.message.slice(0, 80)}`) } }
+    if (/\|/.test(l.b)) for (const row of l.b.split('\n').filter((r) => r.trim().startsWith('|'))) { const cells = row.trim().replace(/^\||\|$/g, '').split('|'); const head = l.b.split('\n').find((r) => r.trim().startsWith('|'))!.trim().replace(/^\||\|$/g, '').split('|'); if (cells.length !== head.length) err(`${t.id}/lesson${i}: riga di tabella con ${cells.length} celle invece di ${head.length}: ${row.slice(0, 60)}`) }
+  }
   if (ids.has(t.id)) err(`id duplicato ${t.id}`); ids.add(t.id)
   if (t.concepts.length < 2) warn(`${t.id}: solo ${t.concepts.length} concetti`)
   if (t.questions.length < 7) warn(`${t.id}: solo ${t.questions.length} domande`)
@@ -61,7 +68,7 @@ for (const t of TOPICS) {
       inst.ask.forEach((x, i) => checkTex(x, `${w}.ask${i}`)); inst.formula.forEach((x, i) => checkTex(x, `${w}.f${i}`))
       if (new Set(inst.ask).size !== inst.ask.length || new Set(inst.formula).size !== inst.formula.length) err(`${w}: opzioni duplicate`)
       if (inst.ans.kind === 'num') {
-        if (!isFinite(inst.ans.v) || inst.ans.v === 0) err(`${w}: risposta non valida ${inst.ans.v}`)
+        if (!isFinite(inst.ans.v)) err(`${w}: risposta non valida ${inst.ans.v}`)
         for (const [v, m] of inst.errs || []) { if (!isFinite(v)) err(`${w}: errore tipico non finito (${m})`) ; checkTex(m, w + '.err') }
       } else {
         if (new Set(inst.ans.opts).size !== inst.ans.opts.length) err(`${w}: opzioni risposta duplicate`)

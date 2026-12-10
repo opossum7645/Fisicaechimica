@@ -13,16 +13,42 @@ import { chim4 } from './chim4'
 import { chim5 } from './chim5'
 import { chim6 } from './chim6'
 import { chim7 } from './chim7'
+import { bio1 } from './bio1'
+import { bio2 } from './bio2'
+import { bio3 } from './bio3'
+import { bio4 } from './bio4'
+import { bio5 } from './bio5'
+import { bio6 } from './bio6'
+import { bio7 } from './bio7'
 import { FILL } from './fill'
+import { LESSONS_FIS } from './lessons-fis'
+import { LESSONS_CHIM1 } from './lessons-chim1'
+import { LESSONS_CHIM2 } from './lessons-chim2'
+import { LESSONS_CHIM3 } from './lessons-chim3'
+import { LESSONS_CHIM4 } from './lessons-chim4'
+import { EXAM_FIS } from './exam-fis'
+import { EXAM_CHIM } from './exam-chim'
+import { EXAM_BIO, EXTRA_LESSON_BIO } from './exam-bio'
+
+const LESSONS = { ...LESSONS_FIS, ...LESSONS_CHIM1, ...LESSONS_CHIM2, ...LESSONS_CHIM3, ...LESSONS_CHIM4 }
+const EXAM = { ...EXAM_FIS, ...EXAM_CHIM, ...EXAM_BIO }
 import type { Topic } from './types'
 
 // aggiunge i completamenti a ogni argomento
-const withFill = (ts: Topic[]): Topic[] => ts.map((t) => ({ ...t, questions: [...t.questions, ...(FILL[t.id] || []).map((q, i) => ({ ...q, id: `${t.id}-b${i}` }))] }))
+// aggiunge completamenti, domande in stile prova (-e) e teoria completa
+const withFill = (ts: Topic[]): Topic[] => ts.map((t) => ({
+  ...t,
+  lesson: [...(t.lesson || LESSONS[t.id] || []), ...(EXTRA_LESSON_BIO[t.id] || [])],
+  questions: [...t.questions, ...(FILL[t.id] || []).map((q, i) => ({ ...q, id: `${t.id}-b${i}` })), ...(EXAM[t.id] || []).map((q, i) => ({ ...q, id: `${t.id}-e${i}` }))],
+}))
 
 export const SUBJECTS: Record<Subject, { name: string; full: string }> = {
   fis: { name: 'Fisica', full: 'Fisica' },
   chim: { name: 'Chimica', full: 'Chimica e Propedeutica Biochimica' },
+  bio: { name: 'Biologia', full: 'Biologia' },
 }
+export const SUBJECT_LIST: Subject[] = ['bio', 'chim', 'fis']
+export const SUBJECT_OPTS = SUBJECT_LIST.map((v) => ({ v, label: SUBJECTS[v].name }))
 
 export const UNITS: Unit[] = [
   { id: 'fis-1', subject: 'fis', n: 1, title: 'Introduzione ai metodi della fisica', topics: withFill(fis1) },
@@ -39,6 +65,13 @@ export const UNITS: Unit[] = [
   { id: 'chim-5', subject: 'chim', n: 5, title: 'Carbonio, idrocarburi e reattività organica', topics: withFill(chim5) },
   { id: 'chim-6', subject: 'chim', n: 6, title: 'Gruppi funzionali e isomerie', topics: withFill(chim6) },
   { id: 'chim-7', subject: 'chim', n: 7, title: 'Amminoacidi, proteine, carboidrati, lipidi e acidi nucleici', topics: withFill(chim7) },
+  { id: 'bio-1', subject: 'bio', n: 1, title: 'Le basi dell’organizzazione biologica e molecolare della vita', topics: withFill(bio1) },
+  { id: 'bio-2', subject: 'bio', n: 2, title: 'I meccanismi cellulari di trasmissione e controllo dell’informazione genetica ed epigenetica', topics: withFill(bio2) },
+  { id: 'bio-3', subject: 'bio', n: 3, title: 'Il flusso dell’informazione genetica', topics: withFill(bio3) },
+  { id: 'bio-4', subject: 'bio', n: 4, title: 'Trasmissione dei caratteri selvatici e mutati', topics: withFill(bio4) },
+  { id: 'bio-5', subject: 'bio', n: 5, title: 'Le strutture cellulari: biogenesi, morfologia e funzioni', topics: withFill(bio5) },
+  { id: 'bio-6', subject: 'bio', n: 6, title: 'La cellula e l’ambiente: matrice, adesione e segnalazione', topics: withFill(bio6) },
+  { id: 'bio-7', subject: 'bio', n: 7, title: 'Proliferazione, differenziamento e sopravvivenza cellulare', topics: withFill(bio7) },
 ]
 
 export const TOPICS: TopicRef[] = UNITS.flatMap((u) => u.topics.map((t) => ({ ...t, unitId: u.id, unitN: u.n, unitTitle: u.title, subject: u.subject })))

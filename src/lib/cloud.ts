@@ -7,7 +7,7 @@ import { getState, setStateRaw, subscribeRaw, State } from './store'
 
 type Slice = 'profile' | 'progress' | 'history' | 'active' | 'qs'
 const PICK: Record<Slice, (s: State) => Partial<State>> = {
-  profile: (s) => ({ name: s.name, theme: s.theme, onboarded: s.onboarded, favF: s.favF, favC: s.favC, studyMs: s.studyMs, sims: s.sims, answerMode: s.answerMode, self: s.self, records: s.records, exams: s.exams }),
+  profile: (s) => ({ name: s.name, theme: s.theme, onboarded: s.onboarded, favF: s.favF, favC: s.favC, studyMs: s.studyMs, sims: s.sims, answerMode: s.answerMode, self: s.self, records: s.records, exams: s.exams, mlog: s.mlog }),
   qs: (s) => ({ qs: s.qs }),
   progress: (s) => ({ progress: s.progress }),
   history: (s) => ({ history: s.history }),

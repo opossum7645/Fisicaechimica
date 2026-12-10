@@ -19,19 +19,23 @@ export const q = (skill: Skill, cid: string, text: string, opts: string[], exp: 
 export const n = (skill: Skill, cid: string, text: string, v: number, u: string, exp: string, tol = 0.03): Question =>
   ({ id: '', skill, c: cid, q: text, num: { v, u, tol }, exp })
 
+/** Sezione di teoria completa */
+export const L = (h: string, b: string) => ({ h, b })
+
 /** Completamento con una parola: usa ____ nel testo per lo spazio vuoto */
 export const b = (skill: Skill, cid: string, text: string, answers: string[], exp: string): Question =>
   ({ id: '', skill, c: cid, q: text, fill: answers, exp })
 
 export const x = (level: Exercise['level'], title: string, gen: (r: Rng) => ExInstance): Exercise => ({ level, title, gen })
 
-export const T = (id: string, title: string, syl: string[], body: { prereq?: string[]; concepts: Concept[]; formulas?: Formula[]; questions: Question[]; exercises?: Exercise[] }): Topic => ({
+export const T = (id: string, title: string, syl: string[], body: { prereq?: string[]; concepts: Concept[]; formulas?: Formula[]; questions: Question[]; exercises?: Exercise[]; lesson?: { h: string; b: string }[] }): Topic => ({
   id, title, syl,
   prereq: body.prereq,
   concepts: body.concepts,
   formulas: body.formulas || [],
   questions: body.questions.map((qq, i) => ({ ...qq, id: `${id}-q${i}` })),
   exercises: body.exercises || [],
+  lesson: body.lesson,
 })
 
 const SUP: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
