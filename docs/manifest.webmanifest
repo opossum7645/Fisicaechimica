@@ -1,7 +1,7 @@
 {
-  "name": "CRAM – Fisica e Chimica per il semestre filtro",
+  "name": "CRAM – Biologia, Chimica e Fisica per il semestre filtro",
   "short_name": "CRAM",
-  "description": "Trova e colma le lacune di Fisica e Chimica del semestre filtro di Medicina: diagnosi, micro-lezioni, formule, esercizi, Lampo e prova d'esame.",
+  "description": "Trova e colma le lacune di Biologia, Chimica e Fisica del semestre filtro di Medicina: diagnosi, teoria completa, formule, esercizi, Lampo e prova d'esame.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
